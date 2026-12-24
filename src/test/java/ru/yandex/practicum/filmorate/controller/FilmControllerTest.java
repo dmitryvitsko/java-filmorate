@@ -5,12 +5,15 @@ import org.junit.jupiter.api.Test;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.model.Film;
 import ru.yandex.practicum.filmorate.service.FilmService;
+import ru.yandex.practicum.filmorate.service.GenreService;
+import ru.yandex.practicum.filmorate.service.MpaService;
 import ru.yandex.practicum.filmorate.storage.film.InMemoryFilmStorage;
 import ru.yandex.practicum.filmorate.storage.user.InMemoryUserStorage;
 
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
 class FilmControllerTest {
     private FilmController filmController;
@@ -18,7 +21,8 @@ class FilmControllerTest {
     @BeforeEach
     public void setUp() {
         filmController = new FilmController(
-                new FilmService(new InMemoryFilmStorage(), new InMemoryUserStorage())
+                new FilmService(new InMemoryFilmStorage(), new InMemoryUserStorage(),
+                        mock(GenreService.class), mock(MpaService.class))
         );
     }
 
