@@ -7,6 +7,7 @@ import ru.yandex.practicum.filmorate.model.User;
 
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -52,6 +53,37 @@ public class InMemoryUserStorage implements UserStorage {
             throw new NotFoundException("Пользователь с id = " + id + " не найден");
         }
         log.debug("Удален пользователь из памяти: id={}", id);
+    }
+
+    @Override
+    public void addFriend(long userId, long friendId) {
+        users.get(userId).getFriends().add(friendId);
+        log.debug("В памяти добавлена дружба: user_id={}, friend_id={}", userId, friendId);
+    }
+
+    @Override
+    public void removeFriend(long userId, long friendId) {
+        users.get(userId).getFriends().remove(friendId);
+        log.debug("В памяти удалена дружба: user_id={}, friend_id={}", userId, friendId);
+    }
+
+    @Override
+    public List<User> findFriends(long userId) {
+        return users.get(userId).getFriends().stream()
+                .map(users::get)
+                .filter(user -> user != null)
+                .sorted((first, second) -> Long.compare(first.getId(), second.getId()))
+                .toList();
+    }
+
+    @Override
+    public List<User> findCommonFriends(long userId, long otherId) {
+        return users.get(userId).getFriends().stream()
+                .filter(friendId -> users.get(otherId).getFriends().contains(friendId))
+                .map(users::get)
+                .filter(user -> user != null)
+                .sorted((first, second) -> Long.compare(first.getId(), second.getId()))
+                .toList();
     }
 
     private long getNextId() {

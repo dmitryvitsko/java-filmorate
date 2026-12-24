@@ -6,7 +6,9 @@ import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.model.Film;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -52,6 +54,26 @@ public class InMemoryFilmStorage implements FilmStorage {
             throw new NotFoundException("Фильм с id = " + id + " не найден");
         }
         log.debug("Удален фильм из памяти: id={}", id);
+    }
+
+    @Override
+    public void addLike(long filmId, long userId) {
+        films.get(filmId).getLikes().add(userId);
+        log.debug("В памяти добавлен лайк: film_id={}, user_id={}", filmId, userId);
+    }
+
+    @Override
+    public void removeLike(long filmId, long userId) {
+        films.get(filmId).getLikes().remove(userId);
+        log.debug("В памяти удален лайк: film_id={}, user_id={}", filmId, userId);
+    }
+
+    @Override
+    public List<Film> findPopular(int count) {
+        return films.values().stream()
+                .sorted(Comparator.comparingInt((Film film) -> film.getLikes().size()).reversed())
+                .limit(count)
+                .toList();
     }
 
     private long getNextId() {
